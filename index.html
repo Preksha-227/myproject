@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MyPoshtell gate pass</title>
+<meta name="claude:search" content="A demo hostel gate pass website for students. Sign in with a mobile number and a demo OTP, see a list of gate passes with their status, and request a new pass by type, date, destination and reason. Beige and brown mobile design with a serif typeface. Also called an outpass or leave pass app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@400;500;600&family=Jost:wght@400&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e8e8e0;--ink:#374043;--mid:#5b6468;--soft:#858d91;--ph:#9b9ea6;--brown:#b38866;--brownText:#a87c5a;--line:#cdcdc3;--tile:#f4f5f0;--dark:#3d2b1f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.4 Vollkorn,Georgia,serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,textarea{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;outline:0;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{outline:0;border-color:var(--brown);box-shadow:0 0 0 1px var(--brown)}
+::placeholder{color:var(--ph);opacity:1}
+i.r{color:#e5484d;font-style:normal}
+.err{margin:12px 0 0;padding:9px 10px;border-radius:8px;background:#fdf2f2;color:#b91c1c;font-size:13px}
+.demo{color:var(--mid);font-size:13px;text-align:center}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.badge.ok{background:#e7f5ea;color:#1d6b34}
+.card.fresh{border:2px solid #2f8a4a}
+@media (max-width:359px){#app{padding-left:10px!important;padding-right:10px!important}.times{grid-template-columns:1fr!important}#brand{font-size:20px!important}}
+@media (min-width:760px){#app{max-width:860px!important}#list:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#list .card{margin:0}#tabs,#new{max-width:480px;margin-left:auto;margin-right:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{padding:28px 0 60px}
+#logo{display:grid;justify-items:center;gap:7px;color:#9c9d97;font:400 13px/1 Jost,"Century Gothic",sans-serif;letter-spacing:.19em;margin-bottom:34px}
+#panel{background:#fff;padding:32px 4.5px 30px;box-shadow:0 1px 4px #0000000d}
+#panel h1{margin:0;font-weight:400;font-size:23.6px;line-height:1.3}
+#panel .sub{margin:7px 0 42px;color:var(--soft);font-size:15px}
+#panel label{display:block;margin:0 0 8px;color:var(--mid);font-weight:500;font-size:14.7px;letter-spacing:.02em}
+#panel input{height:51px;border-color:#a4a59d;padding:0 18px;margin-bottom:15px;font-size:16px}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:50px;border-radius:25px;background:var(--brown);color:#fff;font-size:17px;box-shadow:0 1px 3px #0000001f}
+.go:hover,#send:hover{background:#a67b5a}
+#panel .alt{display:block;margin:12px auto 0;padding:5px 12px;color:var(--brownText);font-size:15px}
+#panel .or{margin:12px 0 0;text-align:center;color:var(--soft);font-size:15px}
+#panel .or button{padding:6px 0;color:var(--brownText);font-weight:500}
+#login .demo{margin:18px 16px}
+@media(min-width:560px){#login{padding-top:64px}#panel{max-width:440px;margin:auto;padding:36px 32px 30px;border-radius:14px}}
+</style>
+<main id="login" hidden>
+  <div id="logo">
+    <svg width="46" height="34" viewBox="0 0 46 34" stroke-width="1.6"><path d="M3 17 23 3l20 14"/><path d="M9 21c2 7 7 10 14 10s12-3 14-10"/><path d="M15 21c1 3 4 5 8 5s7-2 8-5"/></svg>
+    <span id="logoName">MY POSHTELL</span>
+  </div>
+  <form id="panel" novalidate>
+    <h1>Student Login</h1>
+    <p class="sub">Sign in to request and track your gate passes.</p>
+    <div id="byPhone">
+      <label for="mobile">MOBILE NUMBER <i class="r">*</i></label>
+      <input id="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number">
+      <div id="otpBox" hidden>
+        <label for="otp">ENTER OTP <i class="r">*</i></label>
+        <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="OTP">
+      </div>
+    </div>
+    <div id="byEmail" hidden>
+      <label for="email">EMAIL <i class="r">*</i></label>
+      <input id="email" type="email" autocomplete="off" placeholder="you@example.com">
+      <label for="password">PASSWORD <i class="r">*</i></label>
+      <input id="password" type="password" autocomplete="off" placeholder="Password">
+    </div>
+    <p class="err" id="loginErr" role="alert" style="margin:0 0 15px" hidden></p>
+    <button class="go"><span id="goText">Send OTP</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button type="button" class="alt" id="resend" hidden>Resend OTP</button>
+    <p class="or">or <button type="button" id="swap">login with Email &amp; Password</button></p>
+  </form>
+  <p class="demo" id="loginNote" aria-live="polite"></p>
+</main>
+
+<style>
+#app{max-width:480px;margin:auto;padding:22px 16.5px 48px}
+#app header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+#brand{margin:0;color:var(--brown);font-weight:400;font-size:23.4px;line-height:1.36}
+#app header p{margin:1px 0 0;color:var(--mid);font-size:15px}
+#app header div+div{display:flex;gap:6px;color:var(--soft)}
+#app header button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 0 0 8px;font-size:13.5px}
+#refresh{color:var(--mid)}
+#refresh.spin svg{animation:sp .6s}@keyframes sp{to{transform:rotate(360deg)}}
+#tabs{display:flex;padding:4px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:21px}
+#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:37px;border-radius:9px;color:var(--mid);font-size:14.5px}
+#tabs [aria-selected=true]{background:var(--brown);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12.5px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h2{margin:0;font-weight:600;font-size:14.3px;line-height:1.42}
+.no{margin:0;color:var(--mid);font-size:11.6px;line-height:1.55}
+.badge{flex:none;padding:3px 10px;border-radius:99px;background:#f1f4f9;color:#5b6570;font-weight:600;font-size:10.8px;line-height:17px}
+.to{display:flex;gap:6px;margin:7px 0 9px;font-size:12.7px;line-height:18.5px;overflow-wrap:anywhere}
+.to svg{color:var(--brown);margin-top:2px}.to b{font-weight:500}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.times div{background:var(--tile);border-radius:8px;padding:6px 10px 5px;font-size:11.6px;color:var(--mid);line-height:16.5px}
+.times b{display:block;color:var(--ink);font-weight:500}
+.red{margin:10px 0 1px;padding:5px 10px;border-radius:8px;background:#fdf2f2;color:#c0262d;font-size:12.4px}
+.cancel{margin:4px 0 -8px;min-height:40px;color:#b3372f;font-size:13px}
+.empty{padding:34px 16px;text-align:center;color:var(--mid)}
+</style>
+<main id="app" hidden>
+  <header>
+    <div><h1 id="brand">MyPoshtell</h1><p>Gate Pass</p></div>
+    <div>
+      <button id="refresh" aria-label="Refresh passes"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      <button id="out"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Sign out</button>
+    </div>
+  </header>
+  <div id="tabs" role="tablist">
+    <button role="tab" id="tabList" aria-controls="list"><svg width="17" height="17" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>My Passes</button>
+    <button role="tab" id="tabNew" aria-controls="new"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>New Pass</button>
+  </div>
+  <section id="list" role="tabpanel" aria-labelledby="tabList"></section>
+
+<style>
+#new{padding:17px 16px 16px}
+#new label,.lab{display:block;margin:0 0 6px;color:var(--mid);font-weight:500;font-size:12.7px;line-height:1.45}
+#new label span{font-weight:400;color:var(--soft)}
+#new .f{margin-bottom:16px}
+#new input,#new textarea{padding:9px 15px;font-size:16px;min-height:43px}
+#new textarea{height:82px;resize:vertical}
+#sel{position:relative}
+#type{display:flex;align-items:center;width:100%;height:42px;padding-left:11px;background:#fff;border:1px solid var(--line);border-radius:10px;color:#1d1a18;text-align:left;font-size:13.6px}
+#type span{flex:1}
+#type svg{width:36px;height:24px;padding:3px 0;border-left:1px solid #ccc;color:#c4c4c4;stroke-width:2.6}
+#type[aria-expanded=true]{border:2px solid #b49d8d;padding-left:10px}
+#type[aria-expanded=true] svg{color:#333}
+#menu{position:absolute;z-index:5;left:0;right:0;top:49px;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid #dedede;border-radius:6px;box-shadow:0 4px 11px #0000001a}
+#menu li{padding:0 12px;line-height:35.3px;font-size:13.2px;color:var(--dark);cursor:pointer}
+#menu li.on{background:var(--dark);color:#fff}
+#help{margin:7px 0 0;color:var(--mid);font-size:11.8px}
+.dt{position:relative;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 13px;font-size:13.6px;line-height:37px}
+.dt:focus-within{border-color:var(--brown);box-shadow:0 0 0 1px var(--brown)}
+#new .dt input{position:absolute;inset:0;height:100%;min-height:0;opacity:0;cursor:pointer}
+#send{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:44px;border-radius:10px;background:var(--brown);color:#fff;font-size:14.5px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 18px;border-radius:12px;background:var(--dark);color:#fff;font-size:14px;text-align:center}
+</style>
+  <form id="new" class="card" role="tabpanel" aria-labelledby="tabNew" novalidate hidden>
+    <div class="f">
+      <div class="lab" id="typeLab">Pass type <i class="r">*</i></div>
+      <div id="sel">
+        <button type="button" id="type" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu" aria-labelledby="typeLab typeText"><span id="typeText"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul id="menu" role="listbox" aria-labelledby="typeLab" hidden></ul>
+      </div>
+      <p id="help"></p>
+    </div>
+    <div class="f"><label for="from">Going out <i class="r">*</i></label><div class="dt"><span></span><input id="from" type="datetime-local"></div></div>
+    <div class="f" id="sameDay"><label for="backTime">Return time (same day) <i class="r">*</i></label><div class="dt"><span></span><input id="backTime" type="time"></div></div>
+    <div class="f" id="otherDay" hidden><label for="backDate">Return date and time <i class="r">*</i></label><div class="dt"><span></span><input id="backDate" type="datetime-local"></div></div>
+    <div class="f"><label for="dest">Destination <i class="r">*</i></label><input id="dest" maxlength="60" autocomplete="off" placeholder="Where are you going?"></div>
+    <div class="f"><label for="reason">Reason <i class="r">*</i></label><textarea id="reason" maxlength="200" placeholder="Reason for leave"></textarea></div>
+    <div class="f"><label for="contact">Emergency contact <span>(optional)</span></label><input id="contact" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Leave blank to use your parent's mobile"></div>
+    <p class="err" id="formErr" role="alert" style="margin:0 0 14px" hidden></p>
+    <button id="send"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Request Gate Pass</button>
+  </form>
+  <p class="demo">Demo with sample passes, saved only in this browser.</p>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+// ---- Change these to rename the site or edit the pass types ----
+const NAME = 'MyPoshtell', LOGO = 'MY POSHTELL';
+// maxH: longest stay in hours. same: must return the same day.
+const TYPES = [
+  {n:'Day Out Pass', same:1, maxH:6, help:'Same day, up to 6 hours. Warden approval.'},
+  {n:'Overnight Pass', addH:24, maxH:48, help:'Up to 2 days. Parent and warden approval.'},
+  {n:'Vacation Leave Pass', addH:72, maxH:1440, help:'For holidays and long leave. Parent and warden approval.'},
+  {n:'Medical Pass', addH:4, maxH:720, help:'For a doctor or hospital visit. Warden approval.'},
+  {n:'Academic Pass', addH:6, maxH:720, help:'For college work, exams or events. Warden approval.'},
+  {n:'Regular Commuter Pass', same:1, maxH:14, help:'For regular daily travel. Return the same day. Warden approval.'}
+];
+const SAMPLE = [
+  {id:1004,t:'Day Out Pass',s:'Returned',d:'Bangalore',r:'Personal',a:'2026-12-26T11:00',b:'2026-12-26T17:00'},
+  {id:1003,t:'Day Out Pass',s:'Returned',d:'Bangalore',r:'Personal',a:'2026-12-05T08:15',b:'2026-12-05T14:00'},
+  {id:1002,t:'Day Out Pass',s:'Cancelled',d:'Bangalore',r:'Shopping',a:'2026-12-05T12:00',b:'2026-12-05T18:00'},
+  {id:1001,t:'Vacation Leave Pass',s:'Returned',d:'Bangalore',r:'Shopping',a:'2026-11-28T09:00',b:'2026-11-28T20:00'}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const p2 = n => String(n).padStart(2, '0');
+const local = d => `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const plus = (d, h) => new Date(+d + h * 36e5);
+const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const time = d => `${p2(d.getHours() % 12 || 12)}:${p2(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+const day = d => `${p2(d.getDate())} ${MON[d.getMonth()]}`;
+const short = s => { const d = new Date(s); return `${day(d)} at ${time(d)}`; };
+const passNo = p => { const d = new Date(p.a), y = d.getFullYear() - (d.getMonth() < 3 ? 1 : 0); return `GP/${p2(y % 100)}-${p2((y + 1) % 100)}/${p.id}`; };
+const load = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const stored = () => load('poshtell-passes', SAMPLE).map(p => p.s === 'Pending' ? {...p, s:'Approved'} : p);
+let passes = stored(), signedIn = load('poshtell-in', false);
+let view = 'list', mode = 'phone', otpSent = false, type = 0, hover = 0, timer, fresh = 0;
+
+$('brand').textContent = NAME; $('logoName').textContent = LOGO;
+const show = (id, msg) => { $(id).textContent = msg || ''; $(id).hidden = !msg; };
+const toast = m => { show('toast', m); clearTimeout(timer); timer = setTimeout(() => show('toast'), 3000); };
+
+// ---- Screens ----
+function draw() {
+  $('login').hidden = signedIn; $('app').hidden = !signedIn;
+  $('list').hidden = view !== 'list'; $('new').hidden = view !== 'new';
+  $('tabList').setAttribute('aria-selected', view === 'list');
+  $('tabNew').setAttribute('aria-selected', view === 'new');
+  const phone = mode === 'phone';
+  $('byPhone').hidden = !phone; $('byEmail').hidden = phone;
+  $('otpBox').hidden = !otpSent; $('resend').hidden = !(phone && otpSent);
+  $('goText').textContent = !phone ? 'Login & Continue' : otpSent ? 'Verify OTP & Continue' : 'Send OTP';
+  $('swap').textContent = phone ? 'login with Email & Password' : 'login with Mobile & OTP';
+  $('loginNote').textContent = !phone ? 'Demo site: type any made-up email and password. Do not use a real one.'
+    : otpSent ? 'Demo site: no SMS is sent. Any 4 to 6 digits work as the OTP.' : 'Demo site: any 10-digit number works.';
+  $('list').innerHTML = passes.map(p => `<article class="card ${p.id === fresh ? 'fresh' : ''}">
+    <div class="top"><div><h2>${esc(p.t)}</h2><p class="no">Request #${p.id} · ${passNo(p)}</p></div><span class="badge ${p.s === 'Approved' ? 'ok' : ''}">${p.s === 'Approved' ? '✓ Approved' : esc(p.s)}</span></div>
+    <div class="to"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span><b>${esc(p.d)}</b> — ${esc(p.r)}</span></div>
+    <div class="times"><div>Out<b>${short(p.a)}</b></div><div>Return by<b>${short(p.b)}</b></div></div>
+    ${p.s === 'Cancelled' ? '<p class="red">Cancelled by student</p>' : ''}
+    ${p.s === 'Approved' ? `` : ''}</article>`).join('')
+    || '<p class="card empty">No passes yet. Tap New Pass to request one.</p>';
+}
+const go = v => { view = v; draw(); scrollTo(0, 0); };
+
+// ---- Login ----
+$('panel').onsubmit = e => {
+  e.preventDefault();
+  if (mode === 'phone') {
+    if (!/^[6-9]\d{9}$/.test($('mobile').value.trim())) return show('loginErr', 'Enter a valid 10-digit mobile number.');
+    if (!otpSent) { otpSent = true; show('loginErr'); draw(); return $('otp').focus(); }
+    if (!/^\d{4,6}$/.test($('otp').value.trim())) return show('loginErr', 'Enter any 4 to 6 digits as the OTP.');
+  } else if (!/^\S+@\S+\.\S+$/.test($('email').value) || !$('password').value) return show('loginErr', 'Enter an email and a password.');
+  $('otp').value = $('password').value = '';
+  signedIn = true; otpSent = false; save('poshtell-in', true); show('loginErr'); resetForm(); go('list');
+};
+$('mobile').oninput = () => { if (otpSent) { otpSent = false; $('otp').value = ''; draw(); } };
+$('resend').onclick = () => { $('otp').value = ''; show('loginErr'); toast('Demo: type any 4 to 6 digits'); $('otp').focus(); };
+$('swap').onclick = () => { mode = mode === 'phone' ? 'email' : 'phone'; show('loginErr'); draw(); };
+$('out').onclick = () => { signedIn = false; mode = 'phone'; save('poshtell-in', false); go('list'); };
+
+// ---- Pass list ----
+$('tabList').onclick = () => go('list');
+$('tabNew').onclick = () => go('new');
+$('refresh').onclick = () => { passes = stored(); draw(); const b = $('refresh'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); };
+$('list').onclick = e => {
+  const b = e.target.closest('.cancel'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to cancel this request'; return; }
+  passes = passes.map(p => p.id == b.dataset.id ? {...p, s:'Cancelled'} : p); save('poshtell-passes', passes); draw();
+};
+
+// ---- Pass type menu ----
+function drawMenu() {
+  $('menu').innerHTML = TYPES.map((t, i) => `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i === type}" class="${i === hover ? 'on' : ''}">${t.n}</li>`).join('');
+  $('type').setAttribute('aria-activedescendant', $('menu').hidden ? '' : 'o' + hover);
+}
+const menu = open => { $('menu').hidden = !open; $('type').setAttribute('aria-expanded', open); hover = type; drawMenu(); };
+function setType(i) {
+  type = i; const t = TYPES[i];
+  $('typeText').textContent = t.n; $('help').textContent = t.help;
+  $('sameDay').hidden = !t.same; $('otherDay').hidden = !!t.same;
+  if (t.addH && $('from').value) $('backDate').value = local(plus(new Date($('from').value), t.addH));
+  show('formErr'); drawDates();
+}
+$('type').onclick = () => menu($('menu').hidden);
+$('type').onblur = () => menu(false);
+$('type').onkeydown = e => {
+  const open = !$('menu').hidden, n = TYPES.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) return menu(true); hover = (hover + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; drawMenu(); }
+  else if (open && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setType(hover); menu(false); }
+  else if (e.key === 'Escape') menu(false);
+};
+$('menu').onpointerdown = e => e.preventDefault();
+$('menu').onmousedown = e => e.preventDefault();
+$('menu').onclick = e => { const li = e.target.closest('li'); if (li) { setType(+li.dataset.i); menu(false); } };
+$('menu').onpointerover = e => { const li = e.target.closest('li'); if (li && +li.dataset.i !== hover) { hover = +li.dataset.i; [...$('menu').children].forEach((x, i) => x.classList.toggle('on', i === hover)); } };
+
+// ---- New pass form ----
+function drawDates() {
+  for (const id of ['from', 'backTime', 'backDate']) {
+    const v = $(id).value, d = new Date(id === 'backTime' ? '2000-01-01T' + v : v);
+    $(id).previousElementSibling.textContent = !v ? 'Select' : id === 'backTime' ? time(d) : `${day(d)} ${d.getFullYear()}, ${time(d)}`;
+  }
+}
+for (const id of ['from', 'backTime', 'backDate']) {
+  $(id).oninput = drawDates;
+  $(id).onclick = () => { try { $(id).showPicker(); } catch {} };
+}
+function resetForm() {
+  const a = plus(new Date(), 1); let b = plus(a, 4);
+  if (b.getDate() !== a.getDate()) b = new Date(a.getFullYear(), a.getMonth(), a.getDate(), 23, 59);
+  $('from').value = local(a); $('backTime').value = local(b).slice(11);
+  for (const id of ['dest', 'reason', 'contact']) $(id).value = '';
+  setType(0);
+}
+$('new').onsubmit = e => {
+  e.preventDefault();
+  const t = TYPES[type], a = $('from').value, b = t.same ? a.slice(0, 11) + $('backTime').value : $('backDate').value;
+  const h = (new Date(b) - new Date(a)) / 36e5, d = $('dest').value.trim(), r = $('reason').value.trim(), c = $('contact').value.trim();
+  const bad = !a || isNaN(h) ? 'Choose when you are going out and coming back.'
+    : new Date(a) < plus(new Date(), -1 / 60) ? 'Going out time has already passed. Choose a later time.'
+    : h <= 0 ? 'Return time must be after going out time.'
+    : h > t.maxH ? `${t.n} allows up to ${t.maxH > 24 ? t.maxH / 24 + ' days' : t.maxH + ' hours'}. Choose an earlier return.`
+    : !d ? 'Enter your destination.' : !r ? 'Enter a reason for leave.'
+    : c && !/^[6-9]\d{9}$/.test(c) ? 'Emergency contact must be a 10-digit mobile number.' : '';
+  show('formErr', bad); if (bad) return;
+  passes = [{id: Math.max(1000, ...passes.map(p => p.id)) + 1, t: t.n, s: 'Approved', d, r, a, b, c}, ...passes];
+  fresh = passes[0].id; save('poshtell-passes', passes); resetForm(); go('list'); toast('Gate pass approved automatically (demo)');
+};
+
+// ---- Start (keeps an unsent form if the page updates) ----
+const FIELDS = ['mobile', 'from', 'backTime', 'backDate', 'dest', 'reason', 'contact'], hot = window.claude?.hot;
+hot?.snapshot?.(() => ({view, type, f: FIELDS.map(i => $(i).value)}));
+const start = s => { resetForm(); if (s?.f) { view = s.view; setType(s.type); FIELDS.forEach((k, i) => $(k).value = s.f[i]); drawDates(); } drawMenu(); draw(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
